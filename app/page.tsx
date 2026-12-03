@@ -1,5 +1,8 @@
 ﻿"use client";
 
+import SaveShowingButton from "@/components/SaveShowingButton";
+import SavedShowings from "@/components/SavedShowings";
+
 import { useEffect, useState } from "react";
 import {
   CalendarDays,
@@ -472,50 +475,26 @@ export default function Home() {
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full rounded-xl bg-slate-400 py-3 font-semibold text-white"
-                  >
-                    Save showing
-                  </button>
-
-                  <p className="text-xs text-slate-500">
-                    Saving will be enabled when database
-                    integration is completed.
-                  </p>
+                  <SaveShowingButton
+    city={city}
+    selected={selected}
+    address={address}
+    agent={agent}
+    stale={data.stale}
+/>
 
                 </div>
               </section>
 
             </div>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h2 className="text-xl font-bold">
-                Upcoming showings
-              </h2>
-
-              <div className="mt-5 rounded-xl bg-slate-50 p-8 text-center">
-                <CalendarDays
-                  size={36}
-                  className="mx-auto text-slate-400"
-                />
-
-                <p className="mt-3 font-semibold text-slate-600">
-                  Database integration pending
-                </p>
-
-                <p className="mt-2 text-sm text-slate-500">
-                  Saved showings and weather change alerts
-                  will appear here.
-                </p>
-              </div>
-            </section>
+            
 
           </>
         )}
 
-        <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <div className="mx-auto max-w-7xl px-4 py-6"><SavedShowings /></div>
+<footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-500">
           Showing Day Planner | Weather data by Open-Meteo.
           Suitability scores are planning guidance,
           not weather safety guarantees.
@@ -525,3 +504,4 @@ export default function Home() {
     </main>
   );
 }
+
