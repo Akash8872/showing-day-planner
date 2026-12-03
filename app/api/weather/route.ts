@@ -1,6 +1,6 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { isValidCity } from "@/lib/cities";
-import { fetchWeather } from "@/lib/weather";
+import { getWeather } from "@/lib/weather-cache";
 import {
   generateRecommendations,
 } from "@/lib/recommendations";
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const weather = await fetchWeather(city);
+    const weather = await getWeather(city);
 
     const recommendations =
       generateRecommendations(weather.forecast);
@@ -88,3 +88,4 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+

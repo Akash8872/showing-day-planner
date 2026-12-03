@@ -79,6 +79,12 @@ export async function fetchWeather(
     }
   );
 
+  if (response.status === 429) {
+    throw new Error(
+      "Weather provider rate limit reached. Please try again later."
+    );
+  }
+
   if (!response.ok) {
     throw new Error(
       `Weather provider returned HTTP ${response.status}`
@@ -117,3 +123,4 @@ export async function fetchWeather(
     stale: false,
   };
 }
+
