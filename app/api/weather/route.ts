@@ -1,6 +1,9 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { isValidCity } from "@/lib/cities";
 import { fetchWeather } from "@/lib/weather";
+import {
+  generateRecommendations,
+} from "@/lib/recommendations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,10 +31,40 @@ export async function GET(request: NextRequest) {
   try {
     const weather = await fetchWeather(city);
 
+    const recommendations =
+      generateRecommendations(weather.forecast);
+
+    const bestSlot = recommendations[0] ?? null;
+
+    const rankedDays = weather.forecast.daily.time
+      .map((date) => {
+        const slots = recommendations.filter(
+          (slot) => slot.date === date
+        );
+
+        return {
+          date,
+          bestSlot: slots[0] ?? null,
+          availableSlots: slots.length,
+        };
+      })
+      .sort(
+        (a, b) =>
+          (b.bestSlot?.score ?? -1) -
+          (a.bestSlot?.score ?? -1) ||
+          a.date.localeCompare(b.date)
+      );
+
     return NextResponse.json(
       {
         success: true,
-        data: weather,
+        data: {
+          ...weather,
+          recommendations,
+          bestSlot,
+          rankedDays,
+          totalSlots: recommendations.length,
+        },
       },
       {
         headers: {
