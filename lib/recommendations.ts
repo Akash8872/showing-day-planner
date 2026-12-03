@@ -1,4 +1,5 @@
-﻿import type { WeatherForecast } from "./types";
+﻿import { getPrecipitationIndices } from "./weather-intervals";
+import type { WeatherForecast } from "./types";
 import { isFutureSlot } from "./timezone";
 import {
   getWeatherDescription,
@@ -152,6 +153,18 @@ export function generateRecommendations(
 
       if (indexes.length !== 2) continue;
 
+      const precipitationIndices =
+        getPrecipitationIndices(
+          hourly.time,
+          date,
+          slot.start,
+          slot.end
+        );
+
+      if (precipitationIndices.length !== 2) {
+        continue;
+      }
+
       const temperatures = indexes.map(
         (i) => hourly.temperature_2m[i]
       );
@@ -160,7 +173,8 @@ export function generateRecommendations(
         (i) => hourly.weather_code[i]
       );
 
-      const dailyIndex = forecast.daily.time.indexOf(date);
+      const dailyIndex =
+        forecast.daily.time.indexOf(date);
 
       const conditions: SlotConditions = {
         temperature: Math.round(
@@ -172,31 +186,39 @@ export function generateRecommendations(
         maxTemperature: Math.max(...temperatures),
 
         precipitationProbability: Math.max(
-          ...indexes.map(
+          ...precipitationIndices.map(
             (i) => hourly.precipitation_probability[i]
           )
         ),
 
-        precipitation: indexes.reduce(
-          (total, i) => total + hourly.precipitation[i],
+        precipitation: precipitationIndices.reduce(
+          (total, i) =>
+            total + hourly.precipitation[i],
           0
         ),
 
-        snowfall: indexes.reduce(
-          (total, i) => total + hourly.snowfall[i],
+        snowfall: precipitationIndices.reduce(
+          (total, i) =>
+            total + hourly.snowfall[i],
           0
         ),
 
         windSpeed: Math.max(
-          ...indexes.map((i) => hourly.wind_speed_10m[i])
+          ...indexes.map(
+            (i) => hourly.wind_speed_10m[i]
+          )
         ),
 
         windGusts: Math.max(
-          ...indexes.map((i) => hourly.wind_gusts_10m[i])
+          ...indexes.map(
+            (i) => hourly.wind_gusts_10m[i]
+          )
         ),
 
         daylight:
-          indexes.every((i) => hourly.is_day[i] === 1) &&
+          indexes.every(
+            (i) => hourly.is_day[i] === 1
+          ) &&
           start >= forecast.daily.sunrise[dailyIndex] &&
           end <= forecast.daily.sunset[dailyIndex],
 

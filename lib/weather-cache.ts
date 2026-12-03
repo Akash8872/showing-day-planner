@@ -4,6 +4,7 @@ import { CITIES, type CityId } from "./cities";
 import { fetchWeather } from "./weather";
 import { getSupabase } from "./supabase";
 import { getTorontoDate } from "./timezone";
+import { canUseStaleForecast } from "./cache-rules";
 
 import type {
   WeatherForecast,
@@ -11,7 +12,6 @@ import type {
 } from "./types";
 
 const CACHE_DURATION = 60 * 60 * 1000;
-const MAX_STALE_AGE = 24 * 60 * 60 * 1000;
 
 interface CacheRecord {
   city: CityId;
@@ -101,9 +101,9 @@ export async function getWeather(
   } catch (error) {
     if (
       cached &&
-      Date.now() -
-        new Date(cached.fetched_at).getTime() <= MAX_STALE_AGE &&
-      cached.forecast_data.daily.time.includes(
+      canUseStaleForecast(
+        cached.fetched_at,
+        cached.forecast_data.daily.time,
         getTorontoDate()
       )
     ) {
@@ -113,4 +113,3 @@ export async function getWeather(
     throw error;
   }
 }
-

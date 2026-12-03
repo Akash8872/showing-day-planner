@@ -99,3 +99,12 @@ to service_role;
 grant select, insert
 on table public.showings
 to service_role;
+
+-- Remove unnecessary database privileges
+revoke references, trigger, truncate
+on table public.showings
+from service_role;
+
+revoke references, trigger, truncate
+on table public.weather_cache
+from service_role;
